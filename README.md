@@ -89,5 +89,5 @@ Then open `index.html` in your browser.
 
 ## 👨‍💻 Author
 
-**Arpit Yadav** — 2nd Year CSE Student
+**Arpit Yadav** 
 - GitHub: [@arpityadav21](https://github.com/arpityadav21)
