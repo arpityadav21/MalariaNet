@@ -83,6 +83,11 @@ def overlay_png(image, cam):
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+@app.get("/")
+def root():
+    return {"name": "MalariaNet API", "docs": "/docs", "health": "/health"}
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "model_loaded": session is not None}
