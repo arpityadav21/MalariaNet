@@ -17,7 +17,8 @@ CLASSES = ["Parasitized", "Uninfected"]  # alphabetical, same order as ImageFold
 # A cell is flagged as parasitized from this probability, favouring fewer missed infections
 THRESHOLD = float(os.environ.get("PARASITIZED_THRESHOLD", "0.35"))
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
-HF_TOKEN = os.environ.get("HF_TOKEN", "")
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
 
 MODEL_FACTS = (
     "MalariaNet classifies blood cell images as Parasitized or Uninfected. "
@@ -126,7 +127,7 @@ class ChatRequest(BaseModel):
 
 @app.post("/chat")
 async def chat(req: ChatRequest):
-    if not HF_TOKEN:
+    if not GROQ_API_KEY:
         return {"reply": "The assistant is not configured yet."}
     message = req.message.strip()[:500]
     if not message:
@@ -134,19 +135,23 @@ async def chat(req: ChatRequest):
     try:
         async with httpx.AsyncClient(timeout=60) as client:
             res = await client.post(
-                "https://router.huggingface.co/v1/chat/completions",
-                headers={"Authorization": f"Bearer {HF_TOKEN}"},
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={"Authorization": f"Bearer {GROQ_API_KEY}"},
                 json={
-                    "model": "meta-llama/Llama-3.1-8B-Instruct",
+                    "model": GROQ_MODEL,
                     "messages": [
                         {"role": "system", "content": SYSTEM},
                         {"role": "user", "content": message},
                     ],
-                    "max_tokens": 150,
+                    "max_tokens": 1000,
                     "temperature": 0.5,
                 },
             )
-        return {"reply": res.json()["choices"][0]["message"]["content"]}
+        if res.status_code != 200:
+            print("chat error:", res.status_code, res.text[:300])
+            return {"reply": "Sorry, the assistant could not answer right now."}
+        reply = (res.json()["choices"][0]["message"].get("content") or "").strip()
+        return {"reply": reply or "Sorry, I could not come up with an answer. Please try again."}
     except Exception as exc:  # network error or unexpected response
-        print("chat error:", type(exc).__name__)
+        print("chat error:", type(exc).__name__, str(exc)[:200])
         return {"reply": "Sorry, the assistant could not answer right now."}

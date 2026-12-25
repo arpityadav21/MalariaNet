@@ -1,6 +1,6 @@
 # 🦟 MalariaNet: AI Blood Cell Detection
 
-A deep learning web app that classifies blood cell images as **Parasitized** or **Uninfected** using a fine-tuned ResNet18, shows a **Grad-CAM heatmap** of what the model looked at, and includes an AI assistant powered by LLaMA 3.1.
+A deep learning web app that classifies blood cell images as **Parasitized** or **Uninfected** using a fine-tuned ResNet18, shows a **Grad-CAM heatmap** of what the model looked at, and includes an AI assistant powered by an LLM through the Groq API.
 
 ## 🔗 Live Demo
 
@@ -15,14 +15,14 @@ A deep learning web app that classifies blood cell images as **Parasitized** or 
 - ResNet18 fine-tuned with **transfer learning** on the NIH malaria cell images (27,558 images)
 - Decision threshold of 0.35 to favour catching infections over avoiding false alarms
 - **FastAPI** backend running the model with ONNX Runtime, with image validation (type and 5 MB limit)
-- **MalariaNet AI Chatbot** powered by LLaMA 3.1 8B via the Hugging Face Router
+- **MalariaNet AI Chatbot** powered by an LLM through the Groq API
 
 ## 🛠️ Tech Stack
 
 - **Model:** PyTorch, torchvision, ResNet18 (transfer learning)
 - **Backend:** Python, FastAPI, Uvicorn, ONNX Runtime
 - **Frontend:** HTML, CSS, JavaScript
-- **Chatbot:** LLaMA 3.1 8B Instruct (Hugging Face Router API)
+- **Chatbot:** gpt-oss-20b through the Groq API
 - **Hosting:** Vercel (frontend), Render (API)
 
 ## 📁 Project Structure
@@ -75,13 +75,13 @@ pip install -r requirements.txt
 uvicorn app:app --reload
 ```
 
-Optional, for the chatbot: set `HF_TOKEN` to your Hugging Face token.
+Optional, for the chatbot: set `GROQ_API_KEY` to your Groq API key.
 
 **3. Open the page.** In `index.html` set `API_URL` to `http://127.0.0.1:8000`, then open the file in a browser.
 
 ## ☁️ Deploy
 
-- **API (Render):** create a Web Service from this repo with root directory `backend`, build command `pip install -r requirements.txt`, start command `uvicorn app:app --host 0.0.0.0 --port $PORT`, and add `HF_TOKEN` as an environment variable.
+- **API (Render):** create a Web Service from this repo with root directory `backend`, build command `pip install -r requirements.txt`, start command `uvicorn app:app --host 0.0.0.0 --port $PORT`, and add `GROQ_API_KEY` as an environment variable.
 - **Frontend:** set `API_URL` in `index.html` to your Render URL and deploy to Vercel.
 
 ## ⚠️ Limitations
